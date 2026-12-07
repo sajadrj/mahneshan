@@ -56,8 +56,7 @@ object HealthTipEngine {
 
         val latestCycle = cycles.first()
         val lastStart = latestCycle.startDateEpochDay
-        val estimatedEnd = latestCycle.endDateEpochDay ?: (lastStart + defaultPeriodLen - 1)
-        val isOnPeriod = todayEpochDay in lastStart..estimatedEnd && latestCycle.endDateEpochDay == null
+        val isOnPeriod = latestCycle.endDateEpochDay == null && todayEpochDay >= lastStart && (todayEpochDay - lastStart) < 15
 
         if (isOnPeriod) {
             return PhaseHealthTip(

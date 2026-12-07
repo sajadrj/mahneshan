@@ -13,6 +13,7 @@ import com.example.mahneshan.data.local.entity.MedicationLogEntity
 import com.example.mahneshan.data.preferences.AppMode
 import com.example.mahneshan.data.preferences.UserPreferencesManager
 import com.example.mahneshan.data.reminder.MedicationReminderManager
+import com.example.mahneshan.data.reminder.PeriodEndReminderManager
 import com.example.mahneshan.data.reminder.PeriodReminderManager
 import com.example.mahneshan.domain.CycleCalculator
 import com.example.mahneshan.domain.CycleSummary
@@ -108,6 +109,19 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             PeriodReminderManager.scheduleReminder2DaysBefore(getApplication(), nextPeriodStart)
         } else {
             PeriodReminderManager.cancelReminder(getApplication())
+        }
+
+        // یادآور روزانه اگر طول دوره قاعدگی از ۶ روز بیشتر شد و کاربر هنوز پایان را ثبت نکرده است
+        if (summary.isCurrentlyOnPeriod && cycles.isNotEmpty()) {
+            val lastStart = cycles.first().startDateEpochDay
+            val currentDayOfPeriod = (todayEpoch - lastStart + 1).toInt()
+            if (currentDayOfPeriod > 6) {
+                PeriodEndReminderManager.scheduleDailyReminder(getApplication(), currentDayOfPeriod)
+            } else {
+                PeriodEndReminderManager.cancelReminder(getApplication())
+            }
+        } else {
+            PeriodEndReminderManager.cancelReminder(getApplication())
         }
 
         val takenIds = medLogs.filter { it.isTaken }.map { it.medicationId }.toSet()

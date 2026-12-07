@@ -24,6 +24,21 @@ object SmartInsightEngine {
 
         if (cycles.isEmpty()) return insights
 
+        // ۰. بررسی طولانی شدن غیرمتعارف دوره جاری (بیش از ۱۲ روز بدون ثبت پایان)
+        val latestCycle = cycles.firstOrNull()
+        if (latestCycle != null && latestCycle.endDateEpochDay == null) {
+            val daysRunning = todayEpochDay - latestCycle.startDateEpochDay
+            if (daysRunning >= 12) {
+                insights.add(
+                    SmartInsight(
+                        title = "طولانی شدن غیرمتعارف دوره جاری ($daysRunning روز)",
+                        description = "از تاریخ شروع دوره فعلی $daysRunning روز گذشته و هنوز پایان آن ثبت نشده است. اگر دوره شما تمام شده یا تاریخ اشتباه ثبت شده است، لطفاً از بخش تاریخچه یا تقویم آن را اصلاح کنید.",
+                        type = InsightType.WARNING
+                    )
+                )
+            }
+        }
+
         // ۱. بررسی نظم یا نوسان طول چرخه اخیر
         val recordedLengths = cycles.mapNotNull { it.cycleLength }.filter { it in 20..45 }
         if (recordedLengths.size >= 2) {

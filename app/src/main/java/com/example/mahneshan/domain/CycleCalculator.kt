@@ -82,8 +82,7 @@ object CycleCalculator {
         val ovulationPersian = PersianDateUtils.toPersian(LocalDate.ofEpochDay(ovulationDay)).formatShort()
 
         // بررسی اینکه آیا کاربر هم‌اکنون در دوره خونریزی است یا نه
-        val estimatedEnd = latestCycle.endDateEpochDay ?: (lastStart + defaultPeriodLen - 1)
-        val isOnPeriod = todayEpoch in lastStart..estimatedEnd && latestCycle.endDateEpochDay == null
+        val isOnPeriod = latestCycle.endDateEpochDay == null && todayEpoch >= lastStart && (todayEpoch - lastStart) < 15
 
         if (isOnPeriod) {
             val currentDayOfPeriod = (todayEpoch - lastStart + 1).toInt()
@@ -158,9 +157,14 @@ object CycleCalculator {
         defaultCycleLen: Int = 28,
         defaultPeriodLen: Int = 6
     ): DayStatus {
+        val todayEpoch = LocalDate.now().toEpochDay()
         // ۱. بررسی روزهای پریود ثبت‌شده واقعی
         for (cycle in cycles) {
-            val end = cycle.endDateEpochDay ?: (cycle.startDateEpochDay + defaultPeriodLen - 1)
+            val end = cycle.endDateEpochDay ?: if (targetEpochDay <= todayEpoch) {
+                maxOf(cycle.startDateEpochDay, minOf(todayEpoch, cycle.startDateEpochDay + 13))
+            } else {
+                cycle.startDateEpochDay + defaultPeriodLen - 1
+            }
             if (targetEpochDay in cycle.startDateEpochDay..end) {
                 return DayStatus.PERIOD_RECORDED
             }
